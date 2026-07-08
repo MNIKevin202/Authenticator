@@ -8,10 +8,30 @@
   </head>
   <body>
     <main>
-      <input id="search" type="search" placeholder="Search codes" autocomplete="off">
+      <header>
+        <div class="brand">
+          <img src="icons/icon32.png" alt="">
+          <div>
+            <h1>Authenticator</h1>
+            <p id="subtitle">Search and copy codes</p>
+          </div>
+        </div>
+      </header>
+
+      <label class="search-wrap" aria-label="Search codes">
+        <span>Search</span>
+        <input id="search" type="search" placeholder="Search codes" autocomplete="off">
+      </label>
+
       <div id="list" class="list"></div>
-      <p id="empty" class="empty" hidden>No accounts imported.</p>
-      <button id="options" type="button">Import backup</button>
+      <section id="empty" class="empty" hidden>
+        <strong>No codes yet</strong>
+        <span>Import a desktop backup to use autofill.</span>
+      </section>
+
+      <footer>
+        <button id="options" type="button">Import backup</button>
+      </footer>
     </main>
     <script src="totp.js"></script>
     <script src="popup.js"></script>
