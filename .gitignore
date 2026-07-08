@@ -2,7 +2,10 @@
 node_modules/
 dist/
 dist/*.zip
+*.crx
+*.pem
 build/icon.iconset/
+build/extension.pem
 *.log
 .env
 .env.*

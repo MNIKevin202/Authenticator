@@ -28,6 +28,7 @@ npm start
 npm run dist:mac
 npm run dist:win
 npm run dist:extension
+npm run dist:extension:crx
 ```
 
 ## Browser Extension
@@ -41,6 +42,14 @@ The Chrome/Edge extension lives in `extension/`.
 5. Open the extension options page and import the backup file.
 
 When a likely 2FA field is focused, the extension shows a searchable code picker. Click a code to fill it into the focused field.
+
+To create a packed Chrome/Edge extension locally:
+
+```bash
+npm run dist:extension:crx
+```
+
+This writes `dist/mac-authenticator-extension.crx` and keeps the private key at `build/extension.pem`. Keep that private key if you want future packed builds to keep the same extension ID.
 
 ## Releases and Updates
 
