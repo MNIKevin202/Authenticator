@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mac Authenticator</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">2FA</p>
+          <h1>Authenticator</h1>
+        </div>
+        <button class="icon-button" id="add-button" title="Add account" aria-label="Add account">+</button>
+      </header>
+
+      <section class="actions">
+        <button id="scan-button" class="primary-button">Scan screen</button>
+        <button id="import-button" class="secondary-button">Import Google</button>
+        <button id="manual-button" class="secondary-button">Manual entry</button>
+      </section>
+
+      <section class="list-tools">
+        <label class="search-box" aria-label="Search accounts">
+          <span>Search</span>
+          <input id="search-input" type="search" autocomplete="off" placeholder="Search accounts">
+        </label>
+        <button id="reorder-button" class="secondary-button compact-button">Order</button>
+        <button id="backup-button" class="secondary-button compact-button">Backup</button>
+      </section>
+
+      <section id="empty-state" class="empty-state">
+        <div class="empty-icon">⌘</div>
+        <h2>No codes yet</h2>
+        <p>Add an account by scanning a QR code visible on your screen or entering a setup key.</p>
+      </section>
+
+      <section id="no-results" class="empty-state compact-empty" hidden>
+        <h2>No matches</h2>
+        <p>Try a different issuer or account search.</p>
+      </section>
+
+      <section id="account-list" class="account-list" aria-live="polite"></section>
+    </main>
+
+    <dialog id="manual-dialog" class="dialog">
+      <form id="manual-form" method="dialog">
+        <div class="dialog-head">
+          <h2>Add account</h2>
+          <button class="ghost-button" value="cancel" aria-label="Close">×</button>
+        </div>
+        <label>
+          Issuer
+          <input id="issuer" name="issuer" autocomplete="off" placeholder="Google, GitHub, Dropbox">
+        </label>
+        <label>
+          Account
+          <input id="account" name="account" autocomplete="off" placeholder="you@example.com">
+        </label>
+        <label>
+          Setup key
+          <input id="secret" name="secret" autocomplete="off" placeholder="JBSWY3DPEHPK3PXP" required>
+        </label>
+        <div class="form-row">
+          <label>
+            Digits
+            <select id="digits" name="digits">
+              <option value="6">6</option>
+              <option value="8">8</option>
+            </select>
+          </label>
+          <label>
+            Period
+            <select id="period" name="period">
+              <option value="30">30 sec</option>
+              <option value="60">60 sec</option>
+            </select>
+          </label>
+          <label>
+            Algorithm
+            <select id="algorithm" name="algorithm">
+              <option value="SHA1">SHA1</option>
+              <option value="SHA256">SHA256</option>
+              <option value="SHA512">SHA512</option>
+            </select>
+          </label>
+        </div>
+        <p class="error" id="manual-error"></p>
+        <button class="primary-button wide" type="submit">Save account</button>
+      </form>
+    </dialog>
+
+    <dialog id="scan-dialog" class="dialog scan-dialog">
+      <div class="dialog-head">
+        <h2>Scan visible QR</h2>
+        <button class="ghost-button" id="close-scan" aria-label="Close">×</button>
+      </div>
+      <div id="scan-results" class="scan-results"></div>
+      <p class="error" id="scan-error"></p>
+      <button class="secondary-button wide" id="screen-settings">Open Screen Recording Settings</button>
+    </dialog>
+
+    <dialog id="import-dialog" class="dialog import-dialog">
+      <div class="dialog-head">
+        <h2>Import Google</h2>
+        <button class="ghost-button" id="close-import" aria-label="Close">×</button>
+      </div>
+      <div class="import-toolbar">
+        <button class="primary-button" id="import-scan">Scan QR page</button>
+        <button class="secondary-button" id="import-clear">Clear</button>
+      </div>
+      <div id="import-progress" class="import-progress"></div>
+      <div id="import-list" class="import-list"></div>
+      <p class="error" id="import-error"></p>
+      <button class="primary-button wide" id="import-save" disabled>Import accounts</button>
+    </dialog>
+
+    <dialog id="reorder-dialog" class="dialog reorder-dialog">
+      <div class="dialog-head">
+        <h2>Account Order</h2>
+        <button class="ghost-button" id="close-reorder" aria-label="Close">×</button>
+      </div>
+      <div id="reorder-list" class="reorder-list"></div>
+      <p class="error" id="reorder-error"></p>
+      <button class="primary-button wide" id="reorder-save">Save order</button>
+    </dialog>
+
+    <dialog id="backup-dialog" class="dialog">
+      <div class="dialog-head">
+        <h2>Backup</h2>
+        <button class="ghost-button" id="close-backup" aria-label="Close">×</button>
+      </div>
+      <p class="dialog-copy">Backup files contain setup keys. Keep them private.</p>
+      <div class="backup-actions">
+        <button class="primary-button" id="export-backup">Export logins</button>
+        <button class="secondary-button" id="import-backup">Import logins</button>
+      </div>
+      <p class="error" id="backup-error"></p>
+    </dialog>
+
+    <canvas id="qr-canvas" hidden></canvas>
+    <script src="../../node_modules/jsqr/dist/jsQR.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

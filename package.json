@@ -1,0 +1,69 @@
+{
+  "name": "mac-authenticator",
+  "version": "0.1.0",
+  "description": "A compact macOS two-factor authenticator app.",
+  "main": "src/main.js",
+  "author": "Kevin Poulos",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MNIKevin202/Authenticator.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac dmg",
+    "dist:win": "electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "electron-store": "^8.2.0",
+    "electron-updater": "^6.8.9",
+    "jsqr": "^1.4.0",
+    "png-to-ico": "^3.0.2"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.kevinpoulos.maccauthenticator",
+    "productName": "Mac Authenticator",
+    "publish": {
+      "provider": "github",
+      "owner": "MNIKevin202",
+      "repo": "Authenticator"
+    },
+    "mac": {
+      "icon": "build/icon.icns",
+      "category": "public.app-category.utilities",
+      "target": [
+        "dmg"
+      ],
+      "darkModeSupport": true
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "Mac Authenticator",
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ]
+  }
+}

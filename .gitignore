@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+dist/
+build/icon.iconset/
+*.log
+.env
+.env.*
+!.env.example
