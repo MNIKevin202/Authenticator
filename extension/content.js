@@ -6,6 +6,7 @@
   let accounts = [];
   let closeTimer = null;
   let suggestedQuery = '';
+  let overlayPointerInside = false;
 
   function isEditableCodeInput(element) {
     if (!(element instanceof HTMLInputElement) && !(element instanceof HTMLTextAreaElement)) return false;
@@ -143,6 +144,23 @@
     const left = Math.min(window.innerWidth - 330, Math.max(12, rect.left));
     overlay.style.top = `${Math.max(12, top)}px`;
     overlay.style.left = `${left}px`;
+  }
+
+  function clearCloseTimer() {
+    clearTimeout(closeTimer);
+    closeTimer = null;
+  }
+
+  function overlayHasFocus() {
+    return Boolean(shadow?.activeElement);
+  }
+
+  function scheduleOverlayClose() {
+    clearCloseTimer();
+    closeTimer = setTimeout(() => {
+      if (overlayPointerInside || overlayHasFocus()) return;
+      hideOverlay();
+    }, 600);
   }
 
   function cleanToken(value) {
@@ -321,34 +339,44 @@
         search.focus();
       });
       shadow.querySelector('[data-close]').addEventListener('click', hideOverlay);
-      overlay.addEventListener('mousedown', (event) => event.preventDefault());
+      overlay.addEventListener('mouseenter', () => {
+        overlayPointerInside = true;
+        clearCloseTimer();
+      });
+      overlay.addEventListener('mouseleave', () => {
+        overlayPointerInside = false;
+        scheduleOverlayClose();
+      });
+      shadow.addEventListener('focusin', clearCloseTimer);
+      shadow.addEventListener('focusout', scheduleOverlayClose);
       document.documentElement.appendChild(overlay);
     }
 
+    clearCloseTimer();
     suggestedQuery = bestInitialQuery(input);
     shadow.querySelector('[data-search]').value = suggestedQuery;
     await renderRows(suggestedQuery);
     placeOverlay();
-    shadow.querySelector('[data-search]').focus();
   }
 
   function hideOverlay() {
+    clearCloseTimer();
     if (overlay) overlay.remove();
     overlay = null;
     shadow = null;
     activeInput = null;
+    overlayPointerInside = false;
   }
 
   document.addEventListener('focusin', (event) => {
     if (!isLikelyOtpInput(event.target)) return;
-    clearTimeout(closeTimer);
+    clearCloseTimer();
     showOverlay(event.target);
   });
 
-  document.addEventListener('focusout', () => {
-    closeTimer = setTimeout(() => {
-      if (!overlay?.matches(':hover')) hideOverlay();
-    }, 220);
+  document.addEventListener('focusout', (event) => {
+    if (shadow && event.relatedTarget && shadow.contains(event.relatedTarget)) return;
+    scheduleOverlayClose();
   });
 
   window.addEventListener('scroll', placeOverlay, true);
