@@ -41,6 +41,9 @@ jobs:
   extension:
     name: Extension release
     runs-on: ubuntu-latest
+    needs:
+      - mac
+      - windows
     permissions:
       contents: write
     steps:
