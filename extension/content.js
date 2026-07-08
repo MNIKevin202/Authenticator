@@ -7,19 +7,77 @@
   let closeTimer = null;
   let suggestedQuery = '';
 
-  function isLikelyOtpInput(element) {
+  function isEditableCodeInput(element) {
     if (!(element instanceof HTMLInputElement) && !(element instanceof HTMLTextAreaElement)) return false;
     if (element.disabled || element.readOnly) return false;
-    const text = [
+    if (element.offsetParent === null && element.getClientRects().length === 0) return false;
+    if (element instanceof HTMLTextAreaElement) return true;
+    return !element.type || ['text', 'tel', 'number', 'password', 'search'].includes(element.type);
+  }
+
+  function nearbyText(element) {
+    return [
       element.name,
       element.id,
       element.autocomplete,
       element.placeholder,
       element.getAttribute('aria-label'),
-      element.getAttribute('inputmode')
+      element.getAttribute('inputmode'),
+      element.closest('form')?.innerText,
+      element.closest('main')?.innerText,
+      document.title
     ].join(' ').toLowerCase();
-    const typeOk = !element.type || ['text', 'tel', 'number', 'password', 'search'].includes(element.type);
-    return typeOk && /(otp|totp|2fa|two.?factor|verification|authenticator|security.?code|one.?time|code|token)/i.test(text);
+  }
+
+  function hasOtpLanguage(text) {
+    return /(otp|totp|2fa|two.?factor|verification|authenticator|security.?code|one.?time|authentication code|code|token)/i.test(text);
+  }
+
+  function getOtpInputCandidates(input) {
+    const scope = input.closest('form') || input.closest('main') || document;
+    return [...scope.querySelectorAll('input')]
+      .filter(isEditableCodeInput)
+      .filter((candidate) => {
+        const maxLength = Number(candidate.getAttribute('maxlength') || 0);
+        const inputMode = candidate.getAttribute('inputmode') || '';
+        const width = candidate.getBoundingClientRect().width;
+        return maxLength <= 1 || inputMode === 'numeric' || candidate.type === 'tel' || candidate.type === 'number' || width <= 76;
+      })
+      .sort((a, b) => {
+        const aRect = a.getBoundingClientRect();
+        const bRect = b.getBoundingClientRect();
+        if (Math.abs(aRect.top - bRect.top) > 12) return aRect.top - bRect.top;
+        return aRect.left - bRect.left;
+      });
+  }
+
+  function getOtpInputGroup(input, codeLength = 6) {
+    if (!(input instanceof HTMLInputElement)) return [];
+    const candidates = getOtpInputCandidates(input);
+    const index = candidates.indexOf(input);
+    if (index === -1) return [];
+
+    const inputRect = input.getBoundingClientRect();
+    const row = candidates.filter((candidate) => {
+      const rect = candidate.getBoundingClientRect();
+      return Math.abs(rect.top - inputRect.top) < Math.max(18, inputRect.height);
+    });
+    if (row.length >= Math.min(4, codeLength)) {
+      return row.slice(0, codeLength);
+    }
+
+    if (candidates.length >= Math.min(4, codeLength)) {
+      return candidates.slice(0, codeLength);
+    }
+
+    return [];
+  }
+
+  function isLikelyOtpInput(element) {
+    if (!isEditableCodeInput(element)) return false;
+    const text = nearbyText(element);
+    if (hasOtpLanguage(text)) return true;
+    return getOtpInputGroup(element).length >= 4 && hasOtpLanguage(document.body.innerText || document.title);
   }
 
   function getAccounts() {
@@ -28,15 +86,53 @@
     });
   }
 
-  function fillInput(input, code) {
-    const valueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
-    if (valueSetter && input instanceof HTMLInputElement) {
-      valueSetter.call(input, code);
+  function setInputValue(input, value) {
+    const prototype = input instanceof HTMLTextAreaElement
+      ? window.HTMLTextAreaElement.prototype
+      : window.HTMLInputElement.prototype;
+    const valueSetter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set;
+    if (valueSetter) {
+      valueSetter.call(input, value);
     } else {
-      input.value = code;
+      input.value = value;
     }
+  }
+
+  function dispatchInputEvents(input, value, inputType = 'insertText') {
+    input.dispatchEvent(new InputEvent('beforeinput', {
+      bubbles: true,
+      cancelable: true,
+      data: value,
+      inputType
+    }));
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function fillSplitInputs(input, code) {
+    const group = getOtpInputGroup(input, code.length);
+    if (group.length < Math.min(4, code.length)) return false;
+
+    const digits = code.split('');
+    group.slice(0, digits.length).forEach((field, index) => {
+      field.focus();
+      setInputValue(field, digits[index]);
+      field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: digits[index] }));
+      dispatchInputEvents(field, digits[index]);
+      field.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: digits[index] }));
+    });
+
+    const finalField = group[Math.min(digits.length, group.length) - 1];
+    finalField?.focus();
+    return true;
+  }
+
+  function fillInput(input, code) {
+    if (fillSplitInputs(input, code)) return;
+
+    input.focus();
+    setInputValue(input, code);
+    dispatchInputEvents(input, code);
     input.focus();
   }
 
