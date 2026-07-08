@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authenticator Codes</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <input id="search" type="search" placeholder="Search codes" autocomplete="off">
+      <div id="list" class="list"></div>
+      <p id="empty" class="empty" hidden>No accounts imported.</p>
+      <button id="options" type="button">Import backup</button>
+    </main>
+    <script src="totp.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

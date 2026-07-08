@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mac Authenticator Extension</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="icons/icon48.png" alt="">
+        <div>
+          <h1>Authenticator Fill</h1>
+          <p>Import a backup from the desktop app to fill 2FA codes in Chrome or Edge.</p>
+        </div>
+      </header>
+
+      <section>
+        <label class="file-button">
+          Import backup
+          <input id="backup-file" type="file" accept=".json,.macauth.json,application/json">
+        </label>
+        <button id="clear-data" type="button">Clear extension accounts</button>
+      </section>
+
+      <p id="status" class="status"></p>
+      <div id="account-list" class="account-list"></div>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

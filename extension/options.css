@@ -1,0 +1,118 @@
+:root {
+  color-scheme: dark;
+  --bg: #101114;
+  --panel: rgba(255,255,255,.08);
+  --line: rgba(255,255,255,.12);
+  --text: #f5f5f0;
+  --muted: rgba(245,245,240,.62);
+  --accent: #44d7b6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(155deg, #15171c 0%, #101114 56%, #17120f 100%);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+main {
+  width: min(720px, calc(100vw - 32px));
+  margin: 0 auto;
+  padding: 32px 0;
+}
+
+header {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+img {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 28px;
+}
+
+p {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+section {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+button,
+.file-button {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 14px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+}
+
+.file-button {
+  display: inline-grid;
+  place-items: center;
+  background: var(--accent);
+  color: #0e1413;
+}
+
+.file-button input {
+  display: none;
+}
+
+.status {
+  min-height: 22px;
+  margin-bottom: 12px;
+}
+
+.account-list {
+  display: grid;
+  gap: 8px;
+}
+
+.account-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  background: var(--panel);
+}
+
+strong,
+span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+span,
+small {
+  color: var(--muted);
+}

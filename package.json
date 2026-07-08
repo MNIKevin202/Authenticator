@@ -12,7 +12,8 @@
   "scripts": {
     "start": "electron .",
     "dist:mac": "electron-builder --mac dmg",
-    "dist:win": "electron-builder --win nsis --x64"
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist:extension": "mkdir -p dist && cd extension && zip -qr ../dist/mac-authenticator-extension.zip ."
   },
   "dependencies": {
     "electron-store": "^8.2.0",

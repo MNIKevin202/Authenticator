@@ -10,6 +10,7 @@ A compact desktop two-factor authenticator for macOS and Windows.
 - Google Authenticator migration QR import
 - Search and saved account ordering
 - Backup export/import for moving accounts between computers
+- Chrome and Edge extension for filling 2FA fields
 - GitHub Releases based auto-updates
 
 Backup files contain account setup secrets. Store them privately.
@@ -26,7 +27,20 @@ npm start
 ```bash
 npm run dist:mac
 npm run dist:win
+npm run dist:extension
 ```
+
+## Browser Extension
+
+The Chrome/Edge extension lives in `extension/`.
+
+1. In the desktop app, use Backup -> Export logins.
+2. In Chrome or Edge, open `chrome://extensions` or `edge://extensions`.
+3. Enable Developer mode.
+4. Load unpacked and select the `extension/` folder.
+5. Open the extension options page and import the backup file.
+
+When a likely 2FA field is focused, the extension shows a searchable code picker. Click a code to fill it into the focused field.
 
 ## Releases and Updates
 
