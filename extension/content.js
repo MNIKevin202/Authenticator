@@ -5,6 +5,7 @@
   let shadow = null;
   let accounts = [];
   let closeTimer = null;
+  let suggestedQuery = '';
 
   function isLikelyOtpInput(element) {
     if (!(element instanceof HTMLInputElement) && !(element instanceof HTMLTextAreaElement)) return false;
@@ -48,9 +49,72 @@
     overlay.style.left = `${left}px`;
   }
 
+  function cleanToken(value) {
+    return String(value || '')
+      .toLowerCase()
+      .replace(/^www\./, '')
+      .replace(/\.(com|net|org|io|co|us|gov|edu|app|dev|health|login|auth)$/g, '')
+      .replace(/[^a-z0-9@.]+/g, ' ')
+      .trim();
+  }
+
+  function pageTokens(input) {
+    const tokens = new Set();
+    const hostParts = location.hostname.split('.').filter((part) => part && !['www', 'login', 'auth', 'sso', 'secure', 'accounts', 'account'].includes(part));
+    for (const part of hostParts) {
+      tokens.add(cleanToken(part));
+    }
+
+    const candidates = [
+      document.title,
+      input.closest('form')?.innerText,
+      input.getAttribute('aria-label'),
+      input.placeholder,
+      input.name,
+      input.id
+    ].join(' ');
+
+    for (const token of cleanToken(candidates).split(/\s+/)) {
+      if (token.length >= 4 && !/(code|token|verification|security|factor|authenticator|password|continue|submit|login|sign|enter)/.test(token)) {
+        tokens.add(token);
+      }
+    }
+
+    return [...tokens].filter(Boolean);
+  }
+
+  function bestInitialQuery(input) {
+    const tokens = pageTokens(input);
+    if (tokens.length === 0) return '';
+
+    let bestAccount = null;
+    let bestScore = 0;
+    for (const account of accounts) {
+      const issuer = cleanToken(account.issuer);
+      const accountName = cleanToken(account.account);
+      const haystack = `${issuer} ${accountName}`;
+      let score = 0;
+      for (const token of tokens) {
+        if (!token) continue;
+        if (issuer === token || accountName === token) score += 8;
+        else if (issuer.includes(token) || accountName.includes(token)) score += 5;
+        else if (haystack.includes(token)) score += 3;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestAccount = account;
+      }
+    }
+
+    if (!bestAccount || bestScore < 3) return '';
+    return bestAccount.issuer || bestAccount.account || '';
+  }
+
   async function renderRows(query = '') {
     const list = shadow.querySelector('[data-list]');
     const empty = shadow.querySelector('[data-empty]');
+    const clearButton = shadow.querySelector('[data-clear-filter]');
+    const hint = shadow.querySelector('[data-filter-hint]');
     const filtered = accounts.filter((account) => {
       const haystack = `${account.issuer} ${account.account}`.toLowerCase();
       return haystack.includes(query.trim().toLowerCase());
@@ -58,6 +122,10 @@
 
     list.textContent = '';
     empty.hidden = filtered.length > 0;
+    clearButton.hidden = query.trim().length === 0;
+    hint.textContent = query.trim()
+      ? `Filtered for ${query.trim()}`
+      : 'Showing all imported codes';
 
     for (const account of filtered) {
       const details = await window.macAuthenticatorTotp.generateTotp(account);
@@ -116,9 +184,12 @@
           .ma-title strong { display: block; color: #f5f5f0; font-size: 13px; line-height: 1.1; }
           .ma-title small { display: block; margin-top: 2px; color: rgba(245,245,240,.58); font-size: 11px; }
           .ma-close { width: 28px; height: 28px; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; background: rgba(255,255,255,.1); color: #f5f5f0; cursor: pointer; }
-          .ma-head { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 10px 12px; }
+          .ma-head { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px 12px 6px; }
           input { width: 100%; height: 36px; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; outline: 0; padding: 0 11px; background: rgba(255,255,255,.08); color: #f5f5f0; box-sizing: border-box; font: inherit; font-size: 13px; }
           input:focus { border-color: rgba(68,215,182,.72); box-shadow: 0 0 0 3px rgba(68,215,182,.13); }
+          .ma-clear { min-width: 58px; height: 36px; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; background: rgba(255,255,255,.1); color: #f5f5f0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 750; }
+          .ma-clear:hover { border-color: rgba(68,215,182,.6); }
+          .ma-hint { padding: 0 12px 8px; color: rgba(245,245,240,.58); font-size: 11px; line-height: 1.25; }
           .ma-list { display: grid; gap: 7px; max-height: 296px; overflow-y: auto; padding: 0 10px 10px; }
           .ma-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; width: 100%; min-height: 58px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 9px 10px; background: rgba(255,255,255,.075); color: #f5f5f0; cursor: pointer; text-align: left; font: inherit; box-shadow: 0 10px 24px rgba(0,0,0,.16); }
           .ma-row:hover { border-color: rgba(68,215,182,.75); background: rgba(68,215,182,.13); }
@@ -139,19 +210,28 @@
           </div>
           <div class="ma-head">
             <input data-search type="search" placeholder="Search codes" autocomplete="off">
+            <button class="ma-clear" data-clear-filter type="button" hidden>All</button>
           </div>
+          <div class="ma-hint" data-filter-hint></div>
           <div class="ma-list" data-list></div>
           <div class="ma-empty" data-empty hidden>No matching codes</div>
         </div>
       `;
       shadow.querySelector('[data-search]').addEventListener('input', (event) => renderRows(event.target.value));
+      shadow.querySelector('[data-clear-filter]').addEventListener('click', () => {
+        const search = shadow.querySelector('[data-search]');
+        search.value = '';
+        renderRows('');
+        search.focus();
+      });
       shadow.querySelector('[data-close]').addEventListener('click', hideOverlay);
       overlay.addEventListener('mousedown', (event) => event.preventDefault());
       document.documentElement.appendChild(overlay);
     }
 
-    shadow.querySelector('[data-search]').value = '';
-    await renderRows();
+    suggestedQuery = bestInitialQuery(input);
+    shadow.querySelector('[data-search]').value = suggestedQuery;
+    await renderRows(suggestedQuery);
     placeOverlay();
     shadow.querySelector('[data-search]').focus();
   }

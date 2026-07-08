@@ -1,6 +1,6 @@
 {
   "name": "mac-authenticator",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "A compact macOS two-factor authenticator app.",
   "main": "src/main.js",
   "author": "Kevin Poulos",
