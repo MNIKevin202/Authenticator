@@ -13,7 +13,9 @@
     if (element.disabled || element.readOnly) return false;
     if (element.offsetParent === null && element.getClientRects().length === 0) return false;
     if (element instanceof HTMLTextAreaElement) return true;
-    return !element.type || ['text', 'tel', 'number', 'password', 'search'].includes(element.type);
+    if (element.type === 'password') return false;
+    if (/password/i.test(element.autocomplete || '')) return false;
+    return !element.type || ['text', 'tel', 'number', 'search'].includes(element.type);
   }
 
   function nearbyText(element) {
